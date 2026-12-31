@@ -2,9 +2,6 @@
 
 <!-- impeccable:product-schema 1 -->
 
-<!-- Created once by brand-identity/setup.mjs and then yours to edit. Fill every
-TODO, or run `/impeccable init` and answer its questions. -->
-
 ## Platform
 
 web
@@ -47,7 +44,7 @@ The known alternative is working it out in Excel. Basket and Script Forecaster d
 
 ## Brand Commitments
 
-- Name: PharmIQ. Introduce a module as part of PharmIQ. Tiers are **Free** and **Pro**.
+- Name: PharmIQ. Introduce a module as part of PharmIQ, not as a separate brand. Tiers are **Free** and **Pro**.
 - Tagline: "Infrastructure for Choice. Clarity for Growth."
 - Personality: authoritative, calm, precise, commercially grounded.
 - Voice: confident and plain-spoken. Short, specific, action-oriented UI copy. Australian English.
