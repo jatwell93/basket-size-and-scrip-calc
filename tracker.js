@@ -236,7 +236,7 @@ function drawChart(root) {
   const svg = box.querySelector("svg");
   const hover = svg.querySelector(".hover");
   const tip = box.querySelector(".chart-tip");
-  let week = 0;
+  let week = 52; // matches the slider's initial aria-valuenow
 
   function show(next) {
     week = Math.min(52, Math.max(1, next));
@@ -297,7 +297,7 @@ function updatePlan(tab, data) {
   });
 
   root.querySelector(".chart-summary").textContent =
-    `${data.yearlyProfit < 0 ? "Gross profit change" : "Extra gross profit"} at your custom target, added up week by week:${formatCurrency(data.yearlyProfit)} after 52 weeks.`;
+    `${data.yearlyProfit < 0 ? "Gross profit change" : "Extra gross profit"} at your custom target, added up week by week: ${formatCurrency(data.yearlyProfit)} after 52 weeks.`;
   root.querySelector(".milestones").innerHTML = MILESTONES
     .map((w) => `<li>Week ${w}<span>${formatCurrency(profitAt(data.yearlyProfit, w))}</span></li>`)
     .join("");
