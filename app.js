@@ -1,8 +1,26 @@
 // ── Animation helpers ────────────────────────────────────────────
 console.log('[SCRIPT] app.js is loading');
 
+var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// Copy column headings onto cells so rows can stack with labels on phones
+function labelCells(tbody) {
+  var heads = tbody.closest("table").querySelectorAll("th");
+  tbody.querySelectorAll("tr").forEach(function(row) {
+    row.setAttribute("role", "row");
+    Array.from(row.cells).forEach(function(cell, i) {
+      cell.setAttribute("role", "cell");
+      cell.dataset.label = heads[i].textContent.trim();
+    });
+  });
+}
+
 // Count up a numeric value displayed via a formatter function
 function animateValue(el, target, formatter) {
+  if (reduceMotion.matches) {
+    el.textContent = formatter(target);
+    return;
+  }
   var start = performance.now();
   var duration = 650;
   function tick(now) {
@@ -88,6 +106,7 @@ function switchTab(tab) {
     if (btn) {
       btn.classList.remove("active");
       btn.setAttribute("aria-selected", "false");
+      btn.tabIndex = -1;
     }
   });
 
@@ -101,6 +120,7 @@ function switchTab(tab) {
     if (activeBtn) {
       activeBtn.classList.add("active");
       activeBtn.setAttribute("aria-selected", "true");
+      activeBtn.tabIndex = 0;
     }
   } else {
     console.error('[DEBUG] Tab not found:', tab);
@@ -171,46 +191,61 @@ function validateInput(value, min = 0) {
   return !isNaN(num) && num >= min;
 }
 
+// Show or clear the message under a field
+function setFieldError(id, message) {
+  const input = document.getElementById(id);
+  document.getElementById("error-" + id).textContent = message;
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+  if (message) shakeInput(id);
+}
+
+// Check [id, minimum, message] rules in order, stopping at the first failure.
+// Returns the id of the failing field, or null when every field is valid.
+function firstInvalid(rules) {
+  rules.forEach(([id]) => setFieldError(id, ""));
+  const failed = rules.find(([id, min]) => !validateInput(document.getElementById(id).value, min));
+  if (!failed) return null;
+  setFieldError(failed[0], failed[2]);
+  return failed[0];
+}
+
+const basketRules = [
+  ["numTransactions", 1, "Please enter a valid number of transactions"],
+  ["currentAvgBasket", 0.01, "Please enter a valid basket value"],
+  ["currentGpPercentage", 0, "Please enter a valid GP percentage"],
+];
+const basketTargetRules = [
+  ["targetAvgBasket", 0, "Please enter a valid target basket value"],
+  ["targetGpPercentage", 0, "Please enter a valid target GP percentage"],
+];
+const scriptRules = [
+  ["weeklyScriptTrans", 1, "Please enter valid transactions"],
+  ["scriptPlusOther", 0, "Please enter valid transactions"],
+  ["avgOtcValue", 0.01, "Please enter valid OTC value"],
+  ["scriptGpPercent", 0, "Please enter valid GP percentage"],
+];
+const scriptTargetRules = [["targetScriptPercent", 0, "Please enter a valid target percentage"]];
+
+// Read a short result summary to screen readers
+function announce(message) {
+  const region = document.getElementById("results-status");
+  region.textContent = "";
+  setTimeout(() => (region.textContent = message), 100);
+}
+
+// One sentence per table row, built from the column headings
+function describeRow(row) {
+  return Array.from(row.cells, (cell) => cell.dataset.label + " " + cell.textContent.trim()).join(", ") + ".";
+}
+
 // BASKET SIZE CALCULATOR
-function calculateBasketGrowth() {
-  document
-    .querySelectorAll(".error-message")
-    .forEach((el) => (el.textContent = ""));
-  
-  // Reset aria-invalid
-  ["numTransactions", "currentAvgBasket", "currentGpPercentage"].forEach(id => {
-    document.getElementById(id).setAttribute("aria-invalid", "false");
-  });
+// `event` is set for button clicks only, so typing does not trigger announcements
+function calculateBasketGrowth(event) {
+  if (firstInvalid(basketRules)) return;
 
-  const numTransactionsInput = document.getElementById("numTransactions");
-  const currentAvgBasketInput = document.getElementById("currentAvgBasket");
-  const currentGpPercentageInput = document.getElementById("currentGpPercentage");
-
-  const numTransactions = parseFloat(numTransactionsInput.value);
-  const currentAvgBasket = parseFloat(currentAvgBasketInput.value);
-  const currentGpPercent = parseFloat(currentGpPercentageInput.value) / 100;
-
-  if (!validateInput(numTransactions, 1)) {
-    document.getElementById("error-numTransactions").textContent =
-      "Please enter a valid number of transactions";
-    numTransactionsInput.setAttribute("aria-invalid", "true");
-    shakeInput("numTransactions");
-    return;
-  }
-  if (!validateInput(currentAvgBasket, 0.01)) {
-    document.getElementById("error-currentAvgBasket").textContent =
-      "Please enter a valid basket value";
-    currentAvgBasketInput.setAttribute("aria-invalid", "true");
-    shakeInput("currentAvgBasket");
-    return;
-  }
-  if (!validateInput(currentGpPercent * 100, 0)) {
-    document.getElementById("error-currentGpPercentage").textContent =
-      "Please enter a valid GP percentage";
-    currentGpPercentageInput.setAttribute("aria-invalid", "true");
-    shakeInput("currentGpPercentage");
-    return;
-  }
+  const numTransactions = parseFloat(document.getElementById("numTransactions").value);
+  const currentAvgBasket = parseFloat(document.getElementById("currentAvgBasket").value);
+  const currentGpPercent = parseFloat(document.getElementById("currentGpPercentage").value) / 100;
 
   const currentWeeklySales = numTransactions * currentAvgBasket;
   const currentWeeklyProfit = currentWeeklySales * currentGpPercent;
@@ -236,6 +271,8 @@ function calculateBasketGrowth() {
                         `;
   });
 
+  labelCells(tbody);
+
   // Callout the highest-increment row (best opportunity)
   var topRow = tbody.lastElementChild;
   if (topRow) topRow.classList.add('basket-top-row');
@@ -251,9 +288,19 @@ function calculateBasketGrowth() {
     flashValue(salesEl);
     flashValue(profitEl);
   }
+
+  if (event) {
+    announce(`Current Weekly Performance. Weekly Sales: ${formatCurrency(currentWeeklySales)}. Weekly Profit: ${formatCurrency(currentWeeklyProfit)}.`);
+  }
 }
 
 function calculateCustomBasket() {
+  const failed = firstInvalid(basketRules) || firstInvalid(basketTargetRules);
+  if (failed) {
+    document.getElementById(failed).focus();
+    return;
+  }
+
   const numTransactions = parseFloat(
     document.getElementById("numTransactions").value,
   );
@@ -267,15 +314,6 @@ function calculateCustomBasket() {
   );
   const targetGpPercent =
     parseFloat(document.getElementById("targetGpPercentage").value) / 100;
-
-  if (!validateInput(targetAvgBasket, 0)) {
-    alert("Please enter a valid target basket value");
-    return;
-  }
-  if (!validateInput(targetGpPercent * 100, 0)) {
-    alert("Please enter a valid target GP percentage");
-    return;
-  }
 
   const currentWeeklySales = numTransactions * currentAvgBasket;
   const currentWeeklyProfit = currentWeeklySales * currentGpPercent;
@@ -303,56 +341,24 @@ function calculateCustomBasket() {
                         `;
   });
 
+  labelCells(tbody);
   revealResults("customBasketResults");
   staggerRows(tbody);
 
   // Callout the yearly row (highest impact period)
   var yearlyRow = tbody.lastElementChild;
   if (yearlyRow) yearlyRow.classList.add('yearly-row');
+  announce(describeRow(yearlyRow));
 }
 
 // SCRIPT SOLUTIONS CALCULATOR
-function calculateScriptGrowth() {
-  document
-    .querySelectorAll(".error-message")
-    .forEach((el) => (el.textContent = ""));
+function calculateScriptGrowth(event) {
+  if (firstInvalid(scriptRules)) return;
 
-  // Reset aria-invalid
-  ["weeklyScriptTrans", "scriptPlusOther", "avgOtcValue", "scriptGpPercent"].forEach(id => {
-    document.getElementById(id).setAttribute("aria-invalid", "false");
-  });
-
-  const weeklyScriptTransInput = document.getElementById("weeklyScriptTrans");
-  const scriptPlusOtherInput = document.getElementById("scriptPlusOther");
-  const avgOtcValueInput = document.getElementById("avgOtcValue");
-  const scriptGpPercentInput = document.getElementById("scriptGpPercent");
-
-  const weeklyScriptTrans = parseFloat(weeklyScriptTransInput.value);
-  const scriptPlusOther = parseFloat(scriptPlusOtherInput.value);
-  const avgOtcValue = parseFloat(avgOtcValueInput.value);
-  const scriptGpPercent = parseFloat(scriptGpPercentInput.value) / 100;
-
-  // Validate inputs
-  if (!validateInput(weeklyScriptTrans, 1)) {
-    document.getElementById("error-weeklyScriptTrans").textContent = "Please enter valid transactions";
-    shakeInput("weeklyScriptTrans");
-    return;
-  }
-  if (!validateInput(scriptPlusOther, 0)) {
-    document.getElementById("error-scriptPlusOther").textContent = "Please enter valid transactions";
-    shakeInput("scriptPlusOther");
-    return;
-  }
-  if (!validateInput(avgOtcValue, 0.01)) {
-    document.getElementById("error-avgOtcValue").textContent = "Please enter valid OTC value";
-    shakeInput("avgOtcValue");
-    return;
-  }
-  if (!validateInput(scriptGpPercent * 100, 0)) {
-    document.getElementById("error-scriptGpPercent").textContent = "Please enter valid GP percentage";
-    shakeInput("scriptGpPercent");
-    return;
-  }
+  const weeklyScriptTrans = parseFloat(document.getElementById("weeklyScriptTrans").value);
+  const scriptPlusOther = parseFloat(document.getElementById("scriptPlusOther").value);
+  const avgOtcValue = parseFloat(document.getElementById("avgOtcValue").value);
+  const scriptGpPercent = parseFloat(document.getElementById("scriptGpPercent").value) / 100;
 
   // Calculate current state
   const currentScriptSolutionPercent = (scriptPlusOther / weeklyScriptTrans) * 100;
@@ -367,6 +373,8 @@ function calculateScriptGrowth() {
                             <td class="number">${formatPercent(scriptGpPercent * 100)}</td>
                         </tr>
                     `;
+
+  labelCells(currentStateTable);
 
   // Calculate scenarios
   const summaryTable = document.getElementById("scriptScenarioTable");
@@ -394,7 +402,7 @@ function calculateScriptGrowth() {
         miniTable.innerHTML = `
             <div class="space-y-1 text-sm">
                 <div class="flex justify-between"><span class="text-gray-500">Target Trans:</span> <span class="font-semibold">${formatNumber(results.weekly.proposedTrans)}</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Weekly Sales:</span> <span class="font-semibold text-teal-700">${formatCurrency(results.weekly.incrementalSales)}</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Weekly Sales:</span> <span class="font-semibold">${formatCurrency(results.weekly.incrementalSales)}</span></div>
             </div>
         `;
     }
@@ -424,8 +432,13 @@ function calculateScriptGrowth() {
 
   const firstScriptReveal = revealResults("scriptResults");
   if (firstScriptReveal) {
-    document.getElementById("scriptResults").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("scriptResults").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth" });
     if (summaryTable) staggerRows(summaryTable);
+  }
+
+  if (event) {
+    announce(scenarios.map(({ increase, id }) =>
+      `${increase}% Growth Potential, Yearly Profit uplift ${document.getElementById(`yearlyProfit${id}`).textContent}.`).join(" "));
   }
 }
 
@@ -458,16 +471,17 @@ function calculateScenarioData(
 }
 
 function calculateCustomScript() {
+  const failed = firstInvalid(scriptRules) || firstInvalid(scriptTargetRules);
+  if (failed) {
+    document.getElementById(failed).focus();
+    return;
+  }
+
   const weeklyScriptTrans = parseFloat(document.getElementById("weeklyScriptTrans").value);
   const scriptPlusOther = parseFloat(document.getElementById("scriptPlusOther").value);
   const avgOtcValue = parseFloat(document.getElementById("avgOtcValue").value);
   const scriptGpPercent = parseFloat(document.getElementById("scriptGpPercent").value) / 100;
   const targetPercent = parseFloat(document.getElementById("targetScriptPercent").value);
-
-  if (!validateInput(targetPercent, 0)) {
-    alert("Please enter a valid target percentage");
-    return;
-  }
 
   const currentPercent = (scriptPlusOther / weeklyScriptTrans) * 100;
   const absoluteTargetIncrease = targetPercent - currentPercent;
@@ -499,8 +513,10 @@ function calculateCustomScript() {
     `;
   });
 
+  labelCells(tbody);
   revealResults("customScriptResults");
   staggerRows(tbody);
+  announce(describeRow(tbody.lastElementChild));
 }
 
 // Auto-calculate on input change for basket calculator
@@ -547,6 +563,18 @@ if (typeof window !== "undefined") {
       console.log('[DEBUG] Button clicked:', btn.dataset.tab);
       switchTab(btn.dataset.tab);
     });
+    btn.tabIndex = btn.classList.contains('active') ? 0 : -1;
+    // Arrow, Home and End keys move between tabs
+    btn.addEventListener('keydown', (e) => {
+      const list = Array.from(tabButtons);
+      const at = list.indexOf(btn);
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: list.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = list[(to + list.length) % list.length];
+      switchTab(next.dataset.tab);
+      next.focus();
+    });
   });
 
   // Calculator buttons
@@ -578,12 +606,17 @@ if (typeof window !== "undefined") {
   const themeToggle = document.getElementById('theme-toggle');
   console.log('[DEBUG] theme-toggle:', !!themeToggle);
   const savedTheme = localStorage.getItem('pharmiq-theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
+  // .dark is the brand kit's dark-mode hook
+  const applyTheme = (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  };
+  applyTheme(savedTheme);
 
   themeToggle?.addEventListener('click', () => {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', newTheme);
+    applyTheme(newTheme);
     localStorage.setItem('pharmiq-theme', newTheme);
   });
   
