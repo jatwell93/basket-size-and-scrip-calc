@@ -33,15 +33,15 @@ The known alternative is working it out in Excel. Basket and Script Forecaster d
 
 ## Operating Context
 
-- Flows: enter current weekly figures, calculate scenarios, optionally set a custom target. After the first calculation, editing a current figure recalculates the results.
+- Flows: enter current weekly figures, calculate scenarios, optionally set a custom target, then print the 4-week tracker or return to enter weekly actuals. After the first calculation, editing a current figure recalculates the results.
 - Integrations: none. Figures are typed in by hand.
 - Connectivity: calculations run in the browser. Only the web fonts come from a third party.
 - Roles: no accounts or permissions.
 
 ## Capabilities and Constraints
 
-- Data handling: entered figures are not sent or saved. Only the light/dark choice is kept, in `localStorage`.
-- Limits: no export, print view or saved scenarios. No service worker, so no offline support.
+- Data handling: entered figures are not sent anywhere. Calculator inputs, tracker actuals and the light/dark choice are kept in `localStorage`, in that browser only.
+- Limits: no export, saved scenarios or month history. The print view covers the 4-week tracker only. No service worker, so no offline support.
 
 - Tier: Free. Online only; offline use is not needed.
 

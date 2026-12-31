@@ -294,10 +294,10 @@ function calculateBasketGrowth(event) {
   }
 }
 
-function calculateCustomBasket() {
+function calculateCustomBasket(event) {
   const failed = firstInvalid(basketRules) || firstInvalid(basketTargetRules);
   if (failed) {
-    document.getElementById(failed).focus();
+    if (event) document.getElementById(failed).focus();
     return;
   }
 
@@ -342,13 +342,18 @@ function calculateCustomBasket() {
   });
 
   labelCells(tbody);
-  revealResults("customBasketResults");
-  staggerRows(tbody);
+  if (revealResults("customBasketResults") || event) staggerRows(tbody);
 
   // Callout the yearly row (highest impact period)
   var yearlyRow = tbody.lastElementChild;
   if (yearlyRow) yearlyRow.classList.add('yearly-row');
-  announce(describeRow(yearlyRow));
+
+  updatePlan("basket", {
+    driverTarget: targetAvgBasket,
+    salesTarget: targetWeeklySales,
+    yearlyProfit: weeklyIncrementalProfit * 52,
+  });
+  if (event) announce(describeRow(yearlyRow));
 }
 
 // SCRIPT SOLUTIONS CALCULATOR
@@ -470,10 +475,10 @@ function calculateScenarioData(
   };
 }
 
-function calculateCustomScript() {
+function calculateCustomScript(event) {
   const failed = firstInvalid(scriptRules) || firstInvalid(scriptTargetRules);
   if (failed) {
-    document.getElementById(failed).focus();
+    if (event) document.getElementById(failed).focus();
     return;
   }
 
@@ -514,9 +519,14 @@ function calculateCustomScript() {
   });
 
   labelCells(tbody);
-  revealResults("customScriptResults");
-  staggerRows(tbody);
-  announce(describeRow(tbody.lastElementChild));
+  if (revealResults("customScriptResults") || event) staggerRows(tbody);
+
+  updatePlan("script", {
+    driverTarget: finalResults.weekly.proposedTrans,
+    salesTarget: finalResults.weekly.proposedTrans * avgOtcValue,
+    yearlyProfit: finalResults.yearly.incrementalProfit,
+  });
+  if (event) announce(describeRow(tbody.lastElementChild));
 }
 
 // Auto-calculate on input change for basket calculator
@@ -539,6 +549,20 @@ function calculateCustomScript() {
     if (document.getElementById("scriptResults").style.display === "block") {
       calculateScriptGrowth();
     }
+  });
+});
+
+// Keep the custom target, chart and tracker in step with the figures above them
+[
+  [["numTransactions", "currentAvgBasket", "currentGpPercentage", "targetAvgBasket", "targetGpPercentage"],
+    "customBasketResults", calculateCustomBasket],
+  [["weeklyScriptTrans", "scriptPlusOther", "avgOtcValue", "scriptGpPercent", "targetScriptPercent"],
+    "customScriptResults", calculateCustomScript],
+].forEach(([ids, resultsId, recalculate]) => {
+  ids.forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      if (document.getElementById(resultsId).style.display === "block") recalculate();
+    });
   });
 });
 
