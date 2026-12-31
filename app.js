@@ -1,3 +1,6 @@
+// Calculator logic, tabs, FAQ and theme toggle.
+// Loaded before tracker.js, which reuses the formatting and table helpers.
+
 // ── Animation helpers ────────────────────────────────────────────
 console.log('[SCRIPT] app.js is loading');
 
@@ -365,7 +368,7 @@ function calculateScriptGrowth(event) {
   const avgOtcValue = parseFloat(document.getElementById("avgOtcValue").value);
   const scriptGpPercent = parseFloat(document.getElementById("scriptGpPercent").value) / 100;
 
-  // Calculate current state
+  // Script Solution %: share of script transactions that also had a retail product
   const currentScriptSolutionPercent = (scriptPlusOther / weeklyScriptTrans) * 100;
 
   // Display current state
@@ -406,8 +409,8 @@ function calculateScriptGrowth(event) {
     if (miniTable) {
         miniTable.innerHTML = `
             <div class="space-y-1 text-sm">
-                <div class="flex justify-between"><span class="text-gray-500">Target Trans:</span> <span class="font-semibold">${formatNumber(results.weekly.proposedTrans)}</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Weekly Sales:</span> <span class="font-semibold">${formatCurrency(results.weekly.incrementalSales)}</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Script + Other:</span> <span class="font-semibold">${formatNumber(results.weekly.proposedTrans)}</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Extra weekly sales:</span> <span class="font-semibold">${formatCurrency(results.weekly.incrementalSales)}</span></div>
             </div>
         `;
     }
@@ -443,10 +446,12 @@ function calculateScriptGrowth(event) {
 
   if (event) {
     announce(scenarios.map(({ increase, id }) =>
-      `${increase}% Growth Potential, Yearly Profit uplift ${document.getElementById(`yearlyProfit${id}`).textContent}.`).join(" "));
+      `Plus ${increase}% Script Solutions, Yearly Profit uplift ${document.getElementById(`yearlyProfit${id}`).textContent}.`).join(" "));
   }
 }
 
+// `increasePercent` is percentage points added to the current Script Solution %.
+// A month is 4 weeks and a year is 52.
 function calculateScenarioData(
   weeklyScriptTrans,
   currentScriptPlusOther,
@@ -566,11 +571,11 @@ function calculateCustomScript(event) {
   });
 });
 
-// Expose functions to window (fallback) and attach event listeners
+// Attach event listeners
 if (typeof window !== "undefined") {
   console.log('[DEBUG] Window available, setting up event listeners');
   
-  // Fallback global references (keeps backwards compatibility)
+  // Also reachable from the browser console
   window.switchTab = switchTab;
   window.toggleFaq = toggleFaq;
   window.calculateBasketGrowth = calculateBasketGrowth;

@@ -52,6 +52,7 @@ Page files in `pages/` may change layout and density. They may not change colour
 - Results tables by period: weekly, monthly (4 weeks), yearly (52 weeks).
 - Three fixed script scenarios (+2, +4 and +6 points) showing yearly profit uplift.
 - Custom target panels, FAQ accordion and disclaimer footer.
+- After a custom target: a cumulative 52-week profit chart (single teal series) and a printable 4-week Target/Actual/Variance tracker.
 
 **Approved deviations:** none.
 <!-- app:end -->

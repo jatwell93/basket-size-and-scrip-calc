@@ -95,13 +95,13 @@
                             <div class="strategy">
                                 <h3>Growth Strategy</h3>
                                 <p>
-                                    Small increases in average basket size directly translate to significant bottom-line recovery. Use the table below to identify your next growth milestone.
+                                    Small increases in average basket add up over a year. The table below shows extra sales. To see the profit, a year-ahead chart and a 4-week tracker, set your own target under it.
                                 </p>
                             </div>
                         </div>
 
                         <div class="card">
-                            <h3>Incremental Growth from Basket Size Increases</h3>
+                            <h3>Extra Sales from a Bigger Basket</h3>
                             <div class="table-wrap">
                                 <table class="results-table" role="table">
                                     <thead>
@@ -119,6 +119,7 @@
 
                         <div class="card">
                             <h3>Set Your Custom Growth Target</h3>
+                            <p class="lede">Calculate a target to see the extra profit, your year ahead and a printable 4-week tracker.</p>
                             <div class="fields fields-target">
                                 <div>
                                     <label for="targetAvgBasket">Target Avg. Basket ($):</label>
@@ -160,24 +161,25 @@
                 <section class="card">
                     <h2>Current Store Script Details</h2>
                     <p class="lede">
-                        Enter your current script transaction data to calculate
-                        growth potential from increasing Over The Counter (OTC)
-                        products with your current script.
+                        See what you could gain by adding over-the-counter (OTC)
+                        products to prescription sales. Script + Other counts the
+                        script transactions that also included a retail product,
+                        such as an OTC or S3 medicine.
                     </p>
                     <div class="fields fields-4">
                         <div>
-                            <label for="weeklyScriptTrans">Weekly Script Sales:</label>
+                            <label for="weeklyScriptTrans">Weekly Script Transactions:</label>
                             <input type="number" id="weeklyScriptTrans" class="input input-field" placeholder="e.g., 1254" value="1254" aria-describedby="error-weeklyScriptTrans" aria-invalid="false" />
                             <p id="error-weeklyScriptTrans" class="error-message" aria-live="polite"></p>
                         </div>
                         <div>
                             <label for="scriptPlusOther">Weekly Script + Other:</label>
-                            <input type="number" id="scriptPlusOther" class="input input-field" placeholder="e.g. 470 - s3,OTC's, etc." value="470" aria-describedby="error-scriptPlusOther" aria-invalid="false" />
+                            <input type="number" id="scriptPlusOther" class="input input-field" placeholder="e.g., 470" value="470" aria-describedby="error-scriptPlusOther" aria-invalid="false" />
                             <p id="error-scriptPlusOther" class="error-message" aria-live="polite"></p>
                         </div>
                         <div>
                             <label for="avgOtcValue">Avg. OTC Value ($):</label>
-                            <input type="number" id="avgOtcValue" class="input input-field" placeholder="e.g. 17" value="17" step="0.01" aria-describedby="error-avgOtcValue" aria-invalid="false" />
+                            <input type="number" id="avgOtcValue" class="input input-field" placeholder="e.g., 17" value="17" step="0.01" aria-describedby="error-avgOtcValue" aria-invalid="false" />
                             <p id="error-avgOtcValue" class="error-message" aria-live="polite"></p>
                         </div>
                         <div>
@@ -218,8 +220,8 @@
                         <!-- Growth Scenarios: one card, three columns -->
                         <div class="card scenarios">
                             <div class="scenario">
-                                <h3>2% Growth Potential</h3>
-                                <p class="scenario-desc">Focus on attaching one extra OTC item to every 50 scripts.</p>
+                                <h3>+2% Script Solutions</h3>
+                                <p class="scenario-desc">One more script in every 50 leaves with an OTC product.</p>
                                 <div id="scenario2Weekly"></div>
                                 <div class="impact">
                                     <p class="impact-title">Projected Impact</p>
@@ -231,8 +233,8 @@
                             </div>
 
                             <div class="scenario">
-                                <h3>4% Growth Potential</h3>
-                                <p class="scenario-desc">Targeting deeper health consultation at the point of dispense.</p>
+                                <h3>+4% Script Solutions</h3>
+                                <p class="scenario-desc">One more script in every 25 leaves with an OTC product.</p>
                                 <div id="scenario4Weekly"></div>
                                 <div class="impact">
                                     <p class="impact-title">Projected Impact</p>
@@ -244,8 +246,8 @@
                             </div>
 
                             <div class="scenario">
-                                <h3>6% Growth Potential</h3>
-                                <p class="scenario-desc">Infrastructure for high-performance clinical teams.</p>
+                                <h3>+6% Script Solutions</h3>
+                                <p class="scenario-desc">Three more scripts in every 50 leave with an OTC product.</p>
                                 <div id="scenario6Weekly"></div>
                                 <div class="impact">
                                     <p class="impact-title">Projected Impact</p>
@@ -260,10 +262,11 @@
                         <!-- Custom Target -->
                         <div class="card">
                             <h3>Set Your Custom Script Target</h3>
+                            <p class="lede">Enter the share of scripts you want leaving with another product. You will also get your year ahead and a printable 4-week tracker.</p>
                             <div class="fields fields-target">
                                 <div>
                                     <label for="targetScriptPercent">Target Script Solutions %:</label>
-                                    <input type="number" id="targetScriptPercent" class="input input-field" placeholder="e.g. 45" step="0.1" aria-describedby="error-targetScriptPercent" />
+                                    <input type="number" id="targetScriptPercent" class="input input-field" placeholder="e.g., 45" step="0.1" aria-describedby="error-targetScriptPercent" />
                                     <p id="error-targetScriptPercent" class="error-message" aria-live="polite"></p>
                                 </div>
                                 <button type="button" id="btnCalculateCustomScript" class="btn btn--secondary">Calculate Custom Target</button>
@@ -289,7 +292,7 @@
                         <div id="scriptPlan" style="display: none"></div>
 
                         <p class="note">
-                            * Speculative model based on an estimated average "other" value of $<span id="avgValueNote"></span>. Actual results will vary by category mix and store demographics.
+                            These are estimates based on an average OTC value of $<span id="avgValueNote"></span>. Actual results will vary with category mix and store demographics.
                         </p>
                     </div>
                 </section>
@@ -306,70 +309,113 @@
                                 <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
                             <div class="faq-answer" id="faq-answer-1">
-                                <p>This resource tool helps pharmacy teams visualize and quantify potential sales and profit growth through two key strategies:</p>
+                                <p>It helps pharmacy teams estimate extra sales and profit, and set a target, in two ways:</p>
                                 <ul>
-                                    <li><strong>Basket Size Growth:</strong> Understanding the financial impact of increasing the average transaction value.</li>
-                                    <li><strong>Script Solutions Growth:</strong> Calculating potential revenue from attaching OTC products to prescription transactions.</li>
+                                    <li><strong>Basket Size Growth:</strong> raising the average transaction value.</li>
+                                    <li><strong>Script Solutions Growth:</strong> adding OTC products to prescription sales.</li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="faq-item">
                             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-2">
-                                <span>What are "Script Solutions"?</span>
+                                <span>How do I use the Basket Size calculator?</span>
                                 <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
                             <div class="faq-answer" id="faq-answer-2">
-                                <p>Script Solutions (or Script Solution Conversion) refers to the practice of offering relevant OTC products alongside prescriptions to better serve patient health needs.</p>
-                                <p><strong>Script Only Sales (AKA Naked Scripts)</strong> are defined as transactions where one or more prescription products have sold without a retail product.</p>
-                                <p>To calculate the SOS percentage in your store, use the formula:</p>
-                                <p class="formula">Script Only / (Script Only + Scripts & Retail)</p>
-                                <ul>
-                                    <li>Transactions containing retail-only products are not used in the formula.</li>
-                                    <li>A transaction containing multiple scripts only counts once, as it represents a single opportunity to upsell.</li>
-                                </ul>
+                                <p>Enter your weekly transactions, average basket and GP%, then select "Calculate Growth Potential". The table shows the extra sales from adding $1 to $3 to each basket, in 50c steps.</p>
+                                <p>To see profit, enter a target basket and target GP% and select "Calculate Custom Target".</p>
                             </div>
                         </div>
 
                         <div class="faq-item">
                             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-3">
-                                <span>How do we implement this dispensary workflow?</span>
+                                <span>What are "Script Solutions"?</span>
                                 <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
                             <div class="faq-answer" id="faq-answer-3">
-                                <p>Effective implementation requires "buy-in" from the whole team. Organise a team meeting to discuss:</p>
+                                <p>Script Solutions means offering a relevant OTC product with a prescription, to better meet the patient's health needs.</p>
+                                <p>A <strong>Script Only Sale</strong> (also called a "naked script") is a transaction with one or more prescription products and no retail product. To work out your Script Only percentage:</p>
+                                <p class="formula">Script Only / (Script Only + Scripts &amp; Retail)</p>
+                                <p>This calculator shows the other side of that figure, your <strong>Script Solution %</strong>:</p>
+                                <p class="formula">Scripts &amp; Retail / (Script Only + Scripts &amp; Retail)</p>
                                 <ul>
-                                    <li><strong>Purpose:</strong> What does a script solution mean for the patient and the business?</li>
-                                    <li><strong>Process:</strong> How will your team implement the workflow?</li>
-                                    <li><strong>Questions:</strong> What specific questions will you ask the patient?</li>
-                                    <li><strong>Responsibility:</strong> Who is responsible for each step of the process?</li>
-                                </ul>
-                                <p><strong>Dispensary Tips:</strong></p>
-                                <ul>
-                                    <li>Pay attention to verbal and non-verbal cues for customer comfort.</li>
-                                    <li>Swap medical jargon for simple, accessible words.</li>
-                                    <li>Use visual learning by showing the patient the product(s) you are recommending.</li>
+                                    <li>Retail-only transactions are not counted in either formula.</li>
+                                    <li>A transaction with several scripts counts once, because it is one opportunity to help.</li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="faq-item">
                             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-4">
-                                <span>How do I use the Basket Calculator?</span>
+                                <span>How do I use the Script Solutions calculator?</span>
                                 <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
                             <div class="faq-answer" id="faq-answer-4">
-                                <p>Enter your current weekly transactions, average basket value, and GP%. Click "Calculate Growth Potential" to see scenarios for increases of $1, $1.50, and more.</p>
+                                <p>Enter these weekly figures, then select "Calculate Growth Scenarios":</p>
+                                <ul>
+                                    <li><strong>Weekly Script Transactions:</strong> every transaction with a script.</li>
+                                    <li><strong>Weekly Script + Other:</strong> those that also included a retail product.</li>
+                                    <li><strong>Avg. OTC Value and OTC GP%:</strong> what an added product is typically worth.</li>
+                                </ul>
+                                <p>The +2%, +4% and +6% scenarios are percentage points added to your current Script Solution %. For example, +2% takes 37% to 39%.</p>
                             </div>
                         </div>
 
                         <div class="faq-item">
                             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-5">
-                                <span>Who can I contact for guidance?</span>
+                                <span>Where are the year-ahead chart and 4-week tracker?</span>
                                 <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
                             <div class="faq-answer" id="faq-answer-5">
-                                <p>For support or guidance on implementing growth strategies, please contact your PharmIQ consultant at support@pharmiq.com.</p>
+                                <p>Select "Calculate Custom Target" on either calculator. Both appear below your target.</p>
+                                <ul>
+                                    <li>The chart adds up the extra gross profit over 52 weeks, assuming you hit the target from week 1.</li>
+                                    <li>The tracker shows your weekly target. Type in each week's actual to see the difference, or print it and fill it in by hand.</li>
+                                </ul>
+                                <p>"Monthly" means 4 weeks and "Yearly" means 52 weeks.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-6">
+                                <span>Are my figures saved?</span>
+                                <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" id="faq-answer-6">
+                                <p>Yes, in this browser only. Your calculator inputs, tracker entries and light or dark setting are not sent anywhere. They will not appear on another device, and clearing your browser data removes them.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-7">
+                                <span>How do we introduce Script Solutions in the dispensary?</span>
+                                <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" id="faq-answer-7">
+                                <p>It works best when the whole team is on board. Organise a team meeting to discuss:</p>
+                                <ul>
+                                    <li><strong>Purpose:</strong> What does a script solution mean for the patient and the business?</li>
+                                    <li><strong>Process:</strong> How will your team run the workflow?</li>
+                                    <li><strong>Questions:</strong> What will you ask the patient?</li>
+                                    <li><strong>Responsibility:</strong> Who does each step?</li>
+                                </ul>
+                                <p><strong>Dispensary tips:</strong></p>
+                                <ul>
+                                    <li>Watch for verbal and non-verbal signs that the patient is comfortable.</li>
+                                    <li>Swap medical jargon for simple, everyday words.</li>
+                                    <li>Show the patient the product you are recommending.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-8">
+                                <span>Who can I contact for guidance?</span>
+                                <svg class="faq-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" id="faq-answer-8">
+                                <p>For help putting these growth strategies into practice, contact your PharmIQ consultant at support@pharmiq.com.</p>
                             </div>
                         </div>
                     </div>
@@ -382,9 +428,9 @@
             <footer class="disclaimer">
                 <h2>Disclaimer & Usage</h2>
                 <ul>
-                    <li>This is a resource tool for forecasting and goal-setting, not a financial accounting system.</li>
-                    <li>All calculations are indicative estimators based on the inputs provided.</li>
-                    <li>Infrastructure for choice requires professional validation. Contact your PharmIQ consultant for guided implementation.</li>
+                    <li>This is a tool for forecasting and goal-setting, not a financial accounting system.</li>
+                    <li>All results are estimates based on the figures you enter.</li>
+                    <li>Check targets with a professional before acting on them. Your PharmIQ consultant can help you put them into practice.</li>
                 </ul>
             </footer>
         </main>
