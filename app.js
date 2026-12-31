@@ -2,7 +2,6 @@
 // Loaded before tracker.js, which reuses the formatting and table helpers.
 
 // ── Animation helpers ────────────────────────────────────────────
-console.log('[SCRIPT] app.js is loading');
 
 var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -78,7 +77,6 @@ function shakeInput(id) {
 
 // Tab switching
 function switchTab(tab) {
-  console.log('[DEBUG] switchTab called with:', tab);
   
   // Get all tabs and buttons
   const tabs = {
@@ -87,20 +85,13 @@ function switchTab(tab) {
     faq: document.getElementById("faq-tab"),
   };
   
-  console.log('[DEBUG] Found tabs:', {
-    basket: !!tabs.basket,
-    script: !!tabs.script,
-    faq: !!tabs.faq
-  });
   
   const buttons = document.querySelectorAll(".tab-button");
-  console.log('[DEBUG] Found buttons:', buttons.length);
 
   // Hide all tabs and deactivate all buttons
   Object.keys(tabs).forEach((key) => {
     const tabEl = tabs[key];
     if (tabEl) {
-      console.log('[DEBUG] Removing active from tab:', key, 'current classes:', tabEl.className);
       tabEl.classList.remove("active");
     }
 
@@ -115,9 +106,7 @@ function switchTab(tab) {
 
   // Show selected tab and activate corresponding button
   if (tabs[tab]) {
-    console.log('[DEBUG] Adding active to tab:', tab, 'current classes before:', tabs[tab].className);
     tabs[tab].classList.add("active");
-    console.log('[DEBUG] Classes after:', tabs[tab].className);
     
     const activeBtn = Array.from(buttons).find(b => b.dataset.tab === tab);
     if (activeBtn) {
@@ -125,8 +114,6 @@ function switchTab(tab) {
       activeBtn.setAttribute("aria-selected", "true");
       activeBtn.tabIndex = 0;
     }
-  } else {
-    console.error('[DEBUG] Tab not found:', tab);
   }
 }
 
@@ -385,9 +372,6 @@ function calculateScriptGrowth(event) {
   labelCells(currentStateTable);
 
   // Calculate scenarios
-  const summaryTable = document.getElementById("scriptScenarioTable");
-  if (summaryTable) summaryTable.innerHTML = "";
-
   const scenarios = [
     { increase: 2, id: "2" },
     { increase: 4, id: "4" },
@@ -421,18 +405,6 @@ function calculateScriptGrowth(event) {
         impactSpan.textContent = formatCurrency(results.yearly.incrementalProfit);
         flashValue(impactSpan);
     }
-
-    // Add to summary table if it exists
-    if (summaryTable) {
-        const row = summaryTable.insertRow();
-        row.innerHTML = `
-            <td class="font-medium">+${scenario.increase}%</td>
-            <td class="number">${formatPercent(results.proposedPercent)}</td>
-            <td class="number">${formatCurrency(results.weekly.incrementalSales)}</td>
-            <td class="number">${formatCurrency(results.monthly.incrementalProfit)}</td>
-            <td class="number font-bold text-teal-700">${formatCurrency(results.yearly.incrementalProfit)}</td>
-        `;
-    }
   });
 
   // Update note
@@ -441,7 +413,6 @@ function calculateScriptGrowth(event) {
   const firstScriptReveal = revealResults("scriptResults");
   if (firstScriptReveal) {
     document.getElementById("scriptResults").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth" });
-    if (summaryTable) staggerRows(summaryTable);
   }
 
   if (event) {
@@ -473,7 +444,6 @@ function calculateScenarioData(
   }
 
   return {
-    proposedPercent,
     weekly: getPeriodData(1),
     monthly: getPeriodData(4),
     yearly: getPeriodData(52)
@@ -573,7 +543,6 @@ function calculateCustomScript(event) {
 
 // Attach event listeners
 if (typeof window !== "undefined") {
-  console.log('[DEBUG] Window available, setting up event listeners');
   
   // Also reachable from the browser console
   window.switchTab = switchTab;
@@ -585,11 +554,8 @@ if (typeof window !== "undefined") {
 
   // Tab buttons (use data-tab attribute)
   const tabButtons = document.querySelectorAll('.tab-button[data-tab]');
-  console.log('[DEBUG] Found tab buttons:', tabButtons.length);
   tabButtons.forEach((btn) => {
-    console.log('[DEBUG] Attaching click listener to button:', btn.dataset.tab, btn.id);
     btn.addEventListener('click', () => {
-      console.log('[DEBUG] Button clicked:', btn.dataset.tab);
       switchTab(btn.dataset.tab);
     });
     btn.tabIndex = btn.classList.contains('active') ? 0 : -1;
@@ -608,32 +574,25 @@ if (typeof window !== "undefined") {
 
   // Calculator buttons
   const basketBtn = document.getElementById('btnCalculateBasket');
-  console.log('[DEBUG] btnCalculateBasket:', !!basketBtn);
   basketBtn?.addEventListener('click', calculateBasketGrowth);
   
   const customBasketBtn = document.getElementById('btnCalculateCustomBasket');
-  console.log('[DEBUG] btnCalculateCustomBasket:', !!customBasketBtn);
   customBasketBtn?.addEventListener('click', calculateCustomBasket);
   
   const scriptBtn = document.getElementById('btnCalculateScript');
-  console.log('[DEBUG] btnCalculateScript:', !!scriptBtn);
   scriptBtn?.addEventListener('click', calculateScriptGrowth);
   
   const customScriptBtn = document.getElementById('btnCalculateCustomScript');
-  console.log('[DEBUG] btnCalculateCustomScript:', !!customScriptBtn);
   customScriptBtn?.addEventListener('click', calculateCustomScript);
 
   // FAQ accordion: attach by index order
   const faqQuestions = document.querySelectorAll('.faq-question');
-  console.log('[DEBUG] Found FAQ questions:', faqQuestions.length);
   faqQuestions.forEach((q, i) => {
-    console.log('[DEBUG] Attaching FAQ listener to question', i);
     q.addEventListener('click', () => toggleFaq(i));
   });
 
   // Theme toggle
   const themeToggle = document.getElementById('theme-toggle');
-  console.log('[DEBUG] theme-toggle:', !!themeToggle);
   const savedTheme = localStorage.getItem('pharmiq-theme') || 'light';
   // .dark is the brand kit's dark-mode hook
   const applyTheme = (theme) => {
@@ -649,5 +608,4 @@ if (typeof window !== "undefined") {
     localStorage.setItem('pharmiq-theme', newTheme);
   });
   
-  console.log('[DEBUG] Event listener setup complete');
 }
